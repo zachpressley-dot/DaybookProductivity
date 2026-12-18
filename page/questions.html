@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up your Daybook</title>
+<meta name="claude:search" content="A setup page for a personal productivity page. It asks a short series of questions, one at a time, about how you work, then shows a live preview of your daily task page in the look you describe, with working Do, Delegate and Defer buttons. It ends with the next step to take in Claude Code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link id="basefont" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
+<link id="vibefont" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#eceaf2);--mut:light-dark(#5d6068,#a6a9b8);--rule:light-dark(#dfe1e6,#262838);--acc:light-dark(#1d2bd8,#8f99ff);--on:light-dark(#fff,#0d0e18);--field:light-dark(#f6f7f9,#161827)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,48px) 16px 64px}
+h1{font:600 clamp(32px,5vw,48px)/1.05 Spectral,Georgia,serif;margin:0 0 12px}
+h2{font:600 clamp(24px,3.4vw,32px)/1.15 Spectral,Georgia,serif;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+.mut{color:var(--mut)}
+.intro{font-size:17px;max-width:62ch}
+.steps{display:flex;gap:4px;margin:24px 0 28px}
+.steps span{flex:1;height:6px;background:var(--rule);border-radius:3px}
+.steps span.on{background:var(--acc)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+.grid.wide{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+@media(max-width:900px){.grid.wide{grid-template-columns:minmax(0,1fr)}}
+.pane{font-size:13px;color:var(--acc);margin-bottom:6px}
+.hint{color:var(--mut);margin:6px 0 16px}
+.shapes{border-left:3px solid var(--acc);padding:4px 0 4px 12px;color:var(--mut);font-size:15px;margin-top:18px}
+textarea,input[type=text]{width:100%;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--rule);border-radius:8px;padding:12px 14px}
+textarea{min-height:140px;resize:vertical}
+input[type=text]{min-height:48px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:8px;background:var(--field);cursor:pointer}
+.opt input{width:18px;height:18px;accent-color:var(--acc)}
+.gridlist{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.gridlist li{display:flex;gap:10px;align-items:center}
+.gridlist b{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;border:1px solid var(--acc);color:var(--acc);border-radius:6px}
+button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--acc);background:var(--bg);color:var(--acc);border-radius:8px;cursor:pointer}
+button.fill{background:var(--acc);color:var(--on)}
+button[disabled]{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:24px;flex-wrap:wrap}
+.saved{font-size:13px;color:var(--mut);align-self:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{min-height:36px;padding:0 12px;font-size:14px}
+.note{border:1px solid var(--acc);color:var(--acc);border-radius:8px;padding:10px 14px;margin:0 0 18px}
+pre{white-space:pre-wrap;background:var(--field);border:1px solid var(--rule);border-radius:8px;padding:14px;font:15px/1.5 ui-monospace,Menlo,monospace;margin:8px 0}
+ol.next{padding-left:22px}ol.next li{margin:8px 0}
+.about{margin-top:36px;padding-top:20px;border-top:1px solid var(--rule);max-width:640px}
+.about p{font-size:15px;color:var(--mut)}
+.jw{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:4px;margin-top:12px;font-size:14px}
+.jw .h{color:var(--mut);font-size:13px;padding:4px 6px;align-self:end}
+.jw .rh{color:var(--mut);font-size:13px;padding:6px;align-self:center;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center}
+.jw .q{background:var(--field);border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
+.jw .q b{display:block;color:var(--acc);font-weight:600}
+.sum{border-top:1px solid var(--rule);padding:10px 0}.sum b{display:block;font-size:13px;color:var(--mut);font-weight:500}
+/* the preview: a small Daybook in the chosen look */
+.pv{--pbg:#F6F2E7;--pink:#1B2B22;--pacc:#6B2723;--psup:#1E3A2B;--prule:#D8CFB8;--pfield:#FBF8F0;--pmut:#4C5A50;--phead:Georgia,serif;--pbody:Georgia,serif;--prad:4px;--ppad:10px;--phc:none;--phv:normal;--pht:0;--phw:600;--prs:solid;--pground:var(--pbg);background:var(--pground);color:var(--pink);font-family:var(--pbody);border-radius:12px;padding:22px;min-height:420px;border:1px solid var(--rule)}
+.pv h3{font-family:var(--phead);font-size:32px;line-height:1.1;font-weight:var(--phw);text-transform:var(--phc);font-variant:var(--phv);letter-spacing:var(--pht);color:var(--psup);margin:0 0 4px}
+.pv .tl{font-size:14px;color:var(--pmut);margin-bottom:16px}
+.pv h4{font-family:var(--phead);font-size:16px;line-height:1.3;font-weight:var(--phw);text-transform:var(--phc);font-variant:var(--phv);letter-spacing:var(--pht);color:var(--psup);margin:18px 0 6px;padding-bottom:6px;border-bottom:1px var(--prs) var(--psup)}
+.pv .brief{font-size:16px;margin:0}
+.pv .card{border-bottom:1px var(--prs) var(--prule);padding:var(--ppad) 0;display:flex;flex-direction:column;gap:6px}
+.pv .card b{font-weight:600}
+.pv .why{font-size:14px;color:var(--pmut);font-style:italic}
+.pv .bt{display:flex;flex-wrap:wrap;gap:4px}
+.pv .bt button{min-height:36px;padding:0 11px;font:14px var(--pbody);border:1px solid var(--psup);color:var(--psup);background:var(--pbg);border-radius:var(--prad)}
+.pv.soft .bt button{background:var(--pfield);border-color:transparent}
+.pv .bt button.sg{background:var(--psup);color:var(--pbg);border-color:var(--psup)}
+.pv .chose{font-size:14px;color:var(--pacc)}
+.pv .gap{width:8px}
+.pv .fonts{font-size:12px;color:var(--pmut);margin-top:12px}
+.talk{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}.talk span{font-size:14px;font-style:italic}
+.say{font-size:13px;color:var(--mut);margin:8px 0 0}
+.tune{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tune button{min-height:38px;padding:0 12px;font-size:14px}
+.tune input{flex:1 1 220px;min-height:38px;padding:6px 10px}
+</style>
+</head>
+<body>
+<main>
+<div id="banner"></div>
+<div id="app"><h1>Set up your Daybook</h1><p class="mut">Opening...</p></div>
+</main>
+<script type="application/json" id="qs-inline"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HEX=/^#[0-9a-fA-F]{6}$/, FONT=/^[A-Za-z0-9 ]{2,40}$/;
+
+// Presets: work with no Claude call at all
+const PRESETS={
+ "An old English smoking room":{bg:'#F6F2E7',ink:'#1B2B22',support:'#1E3A2B',accent:'#6B2723',rule:'#D8CFB8',field:'#FBF8F0',muted:'#4C5A50',fontHead:'UnifrakturCook',fontBody:'Spectral',headWeight:700,headCase:'none',headTrack:0,radius:0,density:'roomy',buttons:'outline',ruleStyle:'solid',night:{bg:'#1B231E',ink:'#ECE5D2',support:'#CFD8C4',accent:'#C8A465',rule:'#33413A',field:'#232D27',muted:'#AFB5A4'},tagline:'Calm, exact, a ledger on a club desk.',labels:{brief:'The Brief',top:"Today's Three",inbox:'The Inbox',donow:'Do Now',watching:'Watching',deferred:'Deferred',email:'The Post Room',coming:'Coming up',better:'A note to Claude',review:'The Morning Review',start:'Start the day',calendar:'The Calendar'}},
+ "A quiet studio with morning light":{bg:'#FBF7F0',ink:'#2A2622',support:'#3F5E57',accent:'#C2643C',rule:'#E6DDD0',field:'#F3ECE1',muted:'#6B635A',fontHead:'Fraunces',fontBody:'Work Sans',headWeight:400,headCase:'none',headTrack:0,radius:10,density:'roomy',buttons:'soft',ruleStyle:'solid',groundTo:'#F6EBDD',tagline:'Soft light, one thing at a time.',labels:{brief:'This morning',top:'Three for today',inbox:'On the table',donow:'Working on',watching:'With others',deferred:'Later',email:'Mail',coming:'Next up',better:'Studio notes',review:'First light',start:'Begin',calendar:'The month'}},
+ "A ship's bridge at night":{bg:'#0E1A24',ink:'#E3ECF2',support:'#7FC4D8',accent:'#F2B544',rule:'#22384A',field:'#13232F',muted:'#9AB0BF',fontHead:'Barlow Condensed',fontBody:'IBM Plex Sans',headWeight:600,headCase:'uppercase',headTrack:0.08,radius:2,density:'compact',buttons:'outline',ruleStyle:'dashed',tagline:'Steady watch, clear heading.',labels:{brief:'Overnight log',top:'Heading',inbox:'Incoming',donow:'Underway',watching:'Signalled',deferred:'Logged for later',email:'Radio room',coming:'On the horizon',better:'Log a note',review:'Watch report',start:'Take the watch',calendar:'Charts'}},
+ "A bright, busy kitchen":{bg:'#FFF8EE',ink:'#2B1D14',support:'#D2452E',accent:'#2E7D5B',rule:'#F0DCC4',field:'#FFEBD6',muted:'#7A5E4A',fontHead:'Archivo Black',fontBody:'Archivo',headWeight:400,headCase:'uppercase',headTrack:0.02,radius:999,density:'compact',buttons:'pill',ruleStyle:'solid',tagline:'Orders in, plates out.',labels:{brief:'Service notes',top:'Specials',inbox:'Tickets in',donow:'On the pass',watching:'With the line',deferred:'Prep for later',email:'Deliveries',coming:'Next seating',better:'Tell the chef',review:'Pre-service',start:'Fire it up',calendar:'Prep calendar'}},
+ "A plain white page":{bg:'#FFFFFF',ink:'#111111',support:'#111111',accent:'#1D2BD8',rule:'#E3E3E3',field:'#F4F4F4',muted:'#5F5F5F',fontHead:'Inter',fontBody:'Inter',headWeight:600,headCase:'none',headTrack:0,radius:6,density:'roomy',buttons:'outline',ruleStyle:'solid',tagline:'Nothing extra.',labels:{brief:'Brief',top:'Top three',inbox:'Inbox',donow:'Do now',watching:'Watching',deferred:'Deferred',email:'Email',coming:'Coming up',better:'Feedback',review:'Morning review',start:'Start my day',calendar:'Calendar'}}
+};
+const SAMPLE=[{t:'Reply to the venue about Thursday',why:'A one-line reply',sug:'Do'},{t:'Pull last month\'s numbers for the review',why:'A data pull Claude can do',sug:'Delegate'},{t:'Draft the onboarding plan',why:'Real work, due Jan 8',sug:'Defer'}];
+
+// Storage: the page's own database. A preview with no database keeps answers in memory only.
+let db=null, Q=null, A={answers:{},theme:null,done:false}, loaded=false, step=0, saving=null, dirty=false;
+const DOC='setup/answers';
+async function save(){if(!db||!loaded){return}dirty=true;if(saving)return;
+ while(dirty){dirty=false;saving=db.doc(DOC).set({answers:A.answers,theme:A.theme,done:A.done,doneAt:A.doneAt||null,updated:new Date().toISOString()}).then(()=>{$('saved')&&($('saved').textContent='Saved')}).catch(e=>{$('saved')&&($('saved').textContent=`Not saved (${e&&e.code||'error'})`)});await saving}
+ saving=null}
+let tSave=null;const later=()=>{clearTimeout(tSave);$('saved')&&($('saved').textContent='Saving...');tSave=setTimeout(save,700)};
+
+const day1=()=>Q.questions.filter(q=>q.phase==='day1');
+function stepsBar(n){const qs=day1();return`<div class="steps" aria-hidden="true">${qs.map((_,i)=>`<span class="${i<=n?'on':''}"></span>`).join('')}<span class="${n>=qs.length?'on':''}"></span></div>`}
+
+function render(){const qs=day1();
+ if(step<0){ // welcome
+  $('app').innerHTML=`<h1>Set up your Daybook</h1><p class="intro">${esc(Q.intro)}</p><p class="mut">${qs.length} short questions, about 10 minutes. Your answers save as you go, only for you. Then Claude Code builds your page.</p>${stepsBar(-1)}<button class="fill" id="go">Start</button>${about()}`;return}
+ if(step>=qs.length) return renderDone();
+ const q=qs[step],v=A.answers[q.id];
+ let field='';
+ if(q.type==='text')field=`<input type="text" id="f" value="${esc(v||'')}" aria-label="Your answer">`;
+ if(q.type==='long')field=`<textarea id="f" aria-label="Your answer">${esc(v||'')}</textarea>`;
+ if(q.type==='multi'){const s=new Set(v||[]);field=`<div class="opts">${q.options.map((o,i)=>`<label class="opt"><input type="checkbox" data-m="${esc(o)}" id="m${i}"${s.has(o)?' checked':''}>${esc(o)}</label>`).join('')}</div>`}
+ if(q.type==='choice')field=`<div class="opts">${q.options.map((o,i)=>`<label class="opt"><input type="radio" name="c" data-c="${esc(o)}" id="c${i}"${v===o?' checked':''}>${esc(o)}</label>`).join('')}</div>`;
+ if(q.type==='priority'){const m=(v&&v.method)||'';field=`<div class="opts">${q.options.map((o,i)=>`<label class="opt"><input type="radio" name="p" data-p="${esc(o)}" id="p${i}"${m===o?' checked':''}>${esc(o)}</label>`).join('')}</div>
+  <ul class="gridlist">${q.grid.map(([n,l])=>`<li><b>${n}</b>${esc(l)}</li>`).join('')}</ul>
+  <div id="own"${m==='My own way'?'':' hidden'} style="margin-top:14px"><label class="mut" for="pown">Describe it: the levels you use, or how you pick</label><textarea id="pown">${esc((v&&v.own)||'')}</textarea></div>`}
+ if(q.type==='vibe')field=`<textarea id="f" aria-label="Your answer">${esc(v||'')}</textarea><div class="chips">${q.presets.map(p=>`<button type="button" data-pre="${esc(p)}">${esc(p)}</button>`).join('')}</div><button type="button" class="fill" id="show">Show me</button> <span class="saved" id="vmsg"></span>
+  <div class="tune" aria-label="Adjust the look"><button type="button" data-tune="fonts">Different fonts</button><button type="button" data-tune="colors">Different colors</button><button type="button" data-tune="shape">Different shapes</button><button type="button" id="eve">Evening look</button></div>
+  <div class="tune"><input type="text" id="tweak" placeholder="Adjust it: bolder headings, less pink, rounder buttons..." aria-label="Adjust the look"><button type="button" data-tune="adjust">Apply</button></div>`;
+ const wide=q.type==='vibe';
+ $('app').innerHTML=`${stepsBar(step)}<div class="grid${wide?' wide':''}"><div>
+  <div class="pane">${esc(Q.panes[q.pane]||'')} · ${step+1} of ${qs.length}</div>
+  <h2>${esc(q.q)}</h2>${q.hint?`<p class="hint">${esc(q.hint)}</p>`:''}${field}${talkBits(q)}
+  <div class="shapes">This shapes: ${esc(q.shapes)}</div>
+  <div class="nav"><button id="back">Back</button><span class="saved" id="saved">${db?'':'Preview only: answers are not saved'}</span><button class="fill" id="next">${step===qs.length-1?'Finish':'Next'}</button></div></div>
+  ${wide?`<div id="pv">${preview()}</div>`:''}</div>`;
+ const f=$('f');if(f&&q.type!=='vibe')f.focus()}
+
+function about(){const w=Q.window;if(!Q.about||!w)return'';const c=k=>`<div class="q"><b>${esc(w[k][0])}</b>${esc(w[k][1])}</div>`;
+ return`<section class="about" aria-label="Why these questions"><p>${esc(Q.about)}</p>
+ <div class="jw" role="table" aria-label="The Johari window"><span></span><span class="h">Known to others</span><span class="h">Not known to others</span>
+ <span class="rh">Known to you</span>${c('open')}${c('hidden')}<span class="rh">Not known to you</span>${c('blind')}${c('unknown')}</div></section>`}
+let EVE=false,DICT=null,LISTEN=false;
+const TALKY=['text','long','vibe'];
+function talkBits(q){if(!TALKY.includes(q.type))return'';return(DICT?`<div class="talk"><button type="button" id="mic" aria-pressed="${LISTEN}">${LISTEN?'Stop':'Speak'}</button><span id="heard" class="mut"></span></div>`:'')+(Q.talk?`<p class="say">${esc(Q.talk)}</p>`:'')}
+function stopTalk(){if(DICT&&LISTEN){DICT.stop().catch(()=>{})}}
+function styleVars(t){const p=EVE&&t.night?Object.assign({},t,t.night):t;const rad=t.buttons==='pill'?999:Math.max(0,Math.min(24,+t.radius||0));
+ const hc=t.headCase==='uppercase'?'uppercase':'none',hv=t.headCase==='small-caps'?'small-caps':'normal';
+ const ground=!EVE&&HEX.test(t.groundTo||'')?`linear-gradient(180deg,${p.bg},${t.groundTo})`:p.bg;
+ return`--pbg:${p.bg};--pink:${p.ink};--psup:${p.support};--pacc:${p.accent};--prule:${p.rule};--pfield:${p.field};--pmut:${p.muted};--phead:'${t.fontHead}',Georgia,serif;--pbody:'${t.fontBody}',Georgia,serif;--prad:${rad}px;--ppad:${t.density==='compact'?'7px':'12px'};--phc:${hc};--phv:${hv};--pht:${(+t.headTrack||0).toFixed(2)}em;--phw:${[400,500,600,700,800].includes(+t.headWeight)?+t.headWeight:600};--prs:${['solid','double','dotted','dashed','none'].includes(t.ruleStyle)?t.ruleStyle:'solid'};--pground:${ground}`}
+function preview(){const t=A.theme||PRESETS["An old English smoking room"];const L=t.labels||{};
+ const name=A.answers.name||'Your Daybook';
+ return`<div class="pv${t.buttons==='soft'?' soft':''}" style="${esc(styleVars(t))}"><h3>${esc(name)}</h3><div class="tl">${esc(t.tagline||'')}</div>
+ <h4>${esc(L.brief||'Brief')}</h4><p class="brief">Two meetings today, the 11:00 review first. Three new cards are waiting and one looks done.</p>
+ <h4>${esc(L.inbox||'Inbox')}</h4>${SAMPLE.map((c,i)=>`<div class="card"><b>${esc(c.t)}</b><span class="why">${esc(c.why)}</span>${c.chose?`<span class="chose">You chose ${esc(c.chose)}. <button type="button" data-undo="${i}" style="min-height:28px;padding:0 6px;border:0;background:none;color:inherit;text-decoration:underline">Undo</button></span>`:`<div class="bt">${['Done','','Do','Delegate','Defer','','File','Someday','Delete'].map(a=>a?`<button type="button" data-try="${i}" data-a="${a}"${c.sug===a?' class="sg"':''}>${a}</button>`:'<span class="gap"></span>').join('')}</div>`}</div>`).join('')}
+ <div class="fonts">Headings: ${esc(t.fontHead)} · Text: ${esc(t.fontBody)}${EVE?' · evening look':''} · sample cards, try the buttons</div></div>`}
+
+function loadFonts(t){if(!t)return;const fams=[...new Set([t.fontHead,t.fontBody].filter(f=>FONT.test(f||'')))].filter(f=>!/^(Inter|Georgia)$/.test(f));
+ $('vibefont').href=fams.length?`https://fonts.googleapis.com/css2?${fams.map(f=>'family='+encodeURIComponent(f).replace(/%20/g,'+')+':wght@400;500;600;700;800').join('&')}&display=swap`:''}
+const KEYS=['bg','ink','support','accent','rule','field','muted'];
+function cleanTheme(x,base){if(!x||typeof x!=='object')return null;const b=base||{};const o={};
+ for(const k of KEYS){const v=HEX.test(x[k]||'')?x[k]:b[k];if(!HEX.test(v||''))return null;o[k]=v}
+ const pick=(k,ok,def)=>ok(x[k])?x[k]:(ok(b[k])?b[k]:def);
+ o.fontHead=pick('fontHead',v=>FONT.test(v||''),'Georgia');o.fontBody=pick('fontBody',v=>FONT.test(v||''),'Georgia');
+ o.headWeight=+pick('headWeight',v=>[400,500,600,700,800].includes(+v),600);o.headCase=pick('headCase',v=>['none','uppercase','small-caps'].includes(v),'none');
+ o.headTrack=Math.max(0,Math.min(0.25,+pick('headTrack',v=>v!==undefined&&!isNaN(+v),0)));o.radius=Math.max(0,Math.min(999,+pick('radius',v=>v!==undefined&&!isNaN(+v),4)));
+ o.density=pick('density',v=>['roomy','compact'].includes(v),'roomy');o.buttons=pick('buttons',v=>['outline','soft','pill'].includes(v),'outline');
+ o.ruleStyle=pick('ruleStyle',v=>['solid','double','dotted','dashed','none'].includes(v),'solid');const g=pick('groundTo',v=>HEX.test(v||''),'');if(g)o.groundTo=g;
+ o.tagline=String(x.tagline||b.tagline||'').slice(0,90);o.labels={};
+ for(const k of['brief','top','inbox','donow','watching','deferred','email','coming','better','review','start','calendar'])o.labels[k]=String((x.labels&&x.labels[k])||(b.labels&&b.labels[k])||'').slice(0,28)||PRESETS["A plain white page"].labels[k];
+ const n=x.night||b.night;if(n&&typeof n==='object'){const nn={};for(const k of KEYS)if(HEX.test(n[k]||''))nn[k]=n[k];if(Object.keys(nn).length===7)o.night=nn}
+ return o}
+
+const SPEC=`Return JSON only, with these keys:
+"bg","ink","support","accent","rule","field","muted": #rrggbb colors for the daytime look. ink on bg at least 7:1 contrast; support, accent and muted on bg at least 4.5:1.
+"night": the same seven keys for an evening version of the same idea.
+"groundTo": optional #rrggbb; the page background fades from bg to this, top to bottom. Only if the vibe has light or sky in it; keep it close to bg so text stays clear.
+"fontHead": an exact Google Fonts family name for headings that carries the vibe on its own: a display, script, slab, condensed, serif or blackletter face as fits. Avoid generic faces (Inter, Roboto, Open Sans, Lato, Nunito, Nunito Sans, Montserrat, Poppins, Fraunces) unless the vibe is plain.
+"fontBody": an exact Google Fonts family name for body text, easy to read at 16px, that pairs with the heading face and fits the vibe.
+"headWeight": 400, 500, 600, 700 or 800 (use 400 for script and display faces that are already heavy).
+"headCase": "none", "uppercase" or "small-caps". "headTrack": letter spacing for headings in em, 0 to 0.2.
+"radius": corner rounding in px, 0 to 24. "buttons": "outline", "soft" (filled with the field color) or "pill".
+"density": "roomy" or "compact". "ruleStyle": "solid", "double", "dotted", "dashed" or "none" for the lines between rows.
+"tagline": under 12 words in the vibe's voice.
+"labels": short section names in the vibe's voice for brief, top (today's three most important tasks), inbox (new things to decide on), donow (the to-do list), watching (things handed to others), deferred (things put off to a date), email (email cleanup suggestions), coming (upcoming meetings), better (feedback to Claude), review (the morning screen read before starting the day), start (the button that starts the day, two or three words), calendar (the month view of dated work). Plain enough to understand at a glance.`;
+const ASK={all:'Design every part of it fresh.',fonts:'Keep the colors, shapes and labels exactly. Choose a different, more fitting pair of fonts than the current ones.',colors:'Keep the fonts, shapes and labels exactly. Choose a different palette that still fits the vibe.',shape:'Keep the colors, fonts and labels exactly. Change the shapes: radius, buttons, density, heading case and spacing, rule style.'};
+async function dream(mode,tweak){mode=mode||'all';const v=($('f')||{}).value||A.answers.vibe||'';
+ if(!v.trim()&&mode==='all'){$('vmsg').textContent='Describe a vibe first, or pick one.';return}
+ if(v)A.answers.vibe=v;later();
+ const pre=PRESETS[v.trim()];if(mode==='all'&&pre){A.theme=pre;loadFonts(pre);$('pv').innerHTML=preview();$('vmsg').textContent='';save();return}
+ const sample=await (window.claude&&window.claude.use?window.claude.use('sample'):null);
+ if(!sample){$('vmsg').textContent="Claude can't design here. Pick one of the looks above, and Claude Code will design yours during the build.";return}
+ document.querySelectorAll('#show,[data-tune]').forEach(b=>b.disabled=true);$('vmsg').textContent='Designing...';
+ const cur=A.theme&&mode!=='all'?`\nThe current design, as JSON: ${JSON.stringify(A.theme)}`:'';
+ const what=mode==='adjust'?`Change only what this asks, and keep everything else exactly: "${String(tweak||'').slice(0,200)}".`:ASK[mode]||ASK.all;
+ try{const t=await sample.json(`Design the look of a personal daily task page from this description of someone's ideal workday vibe: "${v.slice(0,600)}".${cur}\n${what}\n${SPEC}`,{modelTier:'default'});
+  const c=cleanTheme(t,mode==='all'?null:A.theme);if(!c)throw{code:'bad_theme'};A.theme=c;loadFonts(c);$('pv').innerHTML=preview();
+  $('vmsg').textContent='Like it? Adjust it below, or go on.';save()}
+ catch(e){$('vmsg').textContent=e&&e.code==='not_granted'?"Claude can't design here. Pick a look above.":"That didn't work. Try again, or pick a look above."}
+ finally{document.querySelectorAll('#show,[data-tune]').forEach(b=>b.disabled=false)}}
+
+function take(){const q=day1()[step];if(!q)return;
+ if(q.type==='text'||q.type==='long'||q.type==='vibe'){const f=$('f');if(f)A.answers[q.id]=f.value.trim()}
+ if(q.type==='multi')A.answers[q.id]=[...document.querySelectorAll('[data-m]')].filter(x=>x.checked).map(x=>x.dataset.m);
+ if(q.type==='choice'){const c=document.querySelector('[data-c]:checked');A.answers[q.id]=c?c.dataset.c:''}
+ if(q.type==='priority'){const p=document.querySelector('[data-p]:checked');A.answers[q.id]={method:p?p.dataset.p:'',own:($('pown')||{}).value||''}}}
+
+const PROMPT="I'm done with my Daybook questions. Read my answers from my setup page and build v1 of my Daybook.";
+function renderDone(){const a=A.answers;const pr=a.priority||{};
+ const rows=[['Role',a.role],['Moving this month',a.moving],['Tools',(a.connectors||[]).join(', ')],['A good day',a.goodday],['Priorities',pr.method==='My own way'?pr.own:pr.method],['Friction',a.friction],['Email',a.email],['Vibe',a.vibe],['Page name',a.name]];
+ $('app').innerHTML=`${stepsBar(day1().length)}<div class="grid wide"><div>
+ ${A.done?`<h2>Your answers are in</h2>
+ <p>Next, back in Claude Code:</p>
+ <ol class="next"><li>Go back to the Claude Code window where you started this setup.</li><li>Paste this and press Enter:<pre id="prompt">${esc(PROMPT)}</pre><button id="copy" class="fill">Copy the prompt</button> <span class="saved" id="cmsg"></span></li><li>Claude reads your answers, shows you what it will build, and asks whether to run v1 of your Daybook. Say yes.</li><li>It turns this same page into your Daybook, at this same link, and sets up your morning and afternoon runs with you.</li></ol>
+ <p class="mut">Want to change an answer first? Go back, change it, and finish again.</p>`
+ :`<h2>Check your answers</h2><p class="mut">Change anything with Back. When it looks right, submit.</p>`}
+ <div class="nav"><button id="back">Back</button>${A.done?'':'<button class="fill" id="submit">Submit my answers</button>'}</div>
+ ${rows.map(([k,v])=>`<div class="sum"><b>${esc(k)}</b>${esc(v||'Not answered')}</div>`).join('')}</div>
+ <div id="pv">${preview()}</div></div>`}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(t.id==='mic'){if(!DICT)return;if(LISTEN){DICT.stop().catch(()=>{});return}DICT.start().catch(err=>{const h=$('heard');if(h)h.textContent=err&&err.code==='not_granted'?'The microphone is off for this page. Type, or paste from your own dictation tool.':'The microphone didn\'t start. Try again.'});return}
+ if(t.id==='go'){step=0;render();return}
+ if(t.id==='next'){stopTalk();take();later();step++;window.scrollTo(0,0);render();return}
+ if(t.id==='back'){stopTalk();if(step<day1().length)take();if(A.done){A.done=false;later()}step=Math.max(step-1,-1);render();return}
+ if(t.id==='submit'){A.done=true;A.doneAt=new Date().toISOString();save();render();return}
+ if(t.id==='copy'){navigator.clipboard.writeText(PROMPT).then(()=>$('cmsg').textContent='Copied',()=>$('cmsg').textContent='Copy was blocked. Select the text above and copy it.');return}
+ if(d.pre){$('f').value=d.pre;dream('all');return}
+ if(t.id==='show'){dream('all');return}
+ if(d.tune){if(!A.theme){$('vmsg').textContent='Press Show me first.';return}if(d.tune==='adjust'){const w=($('tweak')||{}).value||'';if(!w.trim()){$('vmsg').textContent='Say what to change.';return}dream('adjust',w);return}dream(d.tune);return}
+ if(t.id==='eve'){EVE=!EVE;t.textContent=EVE?'Day look':'Evening look';$('pv').innerHTML=preview();return}
+ if(d.try){SAMPLE[+d.try].chose=d.a;$('pv').innerHTML=preview();return}
+ if(d.undo){delete SAMPLE[+d.undo].chose;$('pv').innerHTML=preview();return}});
+document.addEventListener('change',e=>{if(e.target.dataset.p!==undefined){const o=$('own');if(o)o.hidden=e.target.dataset.p!=='My own way'}if(e.target.matches('input[type=checkbox],input[type=radio]')){take();later()}});
+document.addEventListener('input',e=>{if(e.target.matches('textarea,input[type=text]')){take();later()}});
+
+async function boot(){
+ try{const r=await fetch('questions.json');if(!r.ok)throw 0;Q=await r.json()}catch(e){try{Q=JSON.parse($('qs-inline').textContent)}catch(x){$('app').innerHTML='<h1>Set up your Daybook</h1><p class="note">The questions file is missing. Ask Claude Code to publish questions.json with this page.</p>';return}}
+ step=-1;render();
+ window.claude&&window.claude.use&&window.claude.use('dictation').then(d=>{if(!d)return;DICT=d;
+  d.onFinal(({text})=>{const f=$('f');if(f&&text){f.value=(f.value.trim()?f.value.replace(/\s*$/,' '):'')+text.trim();take();later()}const h=$('heard');if(h)h.textContent=''});
+  d.onPartial(({text})=>{const h=$('heard');if(h)h.textContent=text||''});
+  d.onState(({state})=>{LISTEN=state==='listening';const m=$('mic');if(m){m.textContent=LISTEN?'Stop':'Speak';m.classList.toggle('fill',LISTEN);m.setAttribute('aria-pressed',String(LISTEN))}});
+  if(step>=0&&step<day1().length)render()}).catch(()=>{});
+ db=await (window.claude&&window.claude.use?window.claude.use('db').catch(()=>null):Promise.resolve(null));
+ if(!db){$('banner').innerHTML='<div class="note">This is a preview. Open this page in claude.ai, signed in, so your answers save.</div>';render();return}
+ const timer=setTimeout(()=>{$('banner').innerHTML='<div class="note">Your saved answers haven\'t loaded yet. Wait a moment before typing.</div>'},10000);
+ try{const s=await db.doc(DOC).get();clearTimeout(timer);$('banner').innerHTML='';const d=s.exists?s.data():null;
+  if(d){A={answers:Object.assign({},d.answers||{}),theme:d.theme||null,done:!!d.done,doneAt:d.doneAt||null};if(A.theme)loadFonts(A.theme)}
+  loaded=true;if(d&&d.done)step=day1().length;render()}
+ catch(e){clearTimeout(timer);$('banner').innerHTML=`<div class="note">Your answers can't be saved right now (${esc(e&&e.code||'error')}). Reload the page in a minute.</div>`}}
+boot();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Personal: never part of the kit
+profile.md
+context/
+backups/
+*.local.md
+.DS_Store

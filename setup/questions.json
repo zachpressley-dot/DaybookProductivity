@@ -1,0 +1,288 @@
+{
+  "version": 1,
+  "intro": "This is what has worked for one person, Zach, for a while. It may not be the best fit for you. These questions dial it in for you, and go after the same things that usually pull us away from getting work done. Nothing here is final: your Daybook keeps changing as you use it.",
+  "about": "Why these questions: they come from the Johari window, a simple square of what you know about yourself and what other people know about you. Some of how you work is plain to everyone, some only you know, some others see before you do, and some nobody has noticed yet. These questions, and what your Daybook notices as you use it, bring more of that into the open, so your page fits how you actually work.",
+  "window": {
+    "open": [
+      "Open",
+      "Your role, what people come to you for"
+    ],
+    "hidden": [
+      "Hidden",
+      "How you really work, what you'd like people to know"
+    ],
+    "blind": [
+      "Blind",
+      "What others see first, which feedback can show you"
+    ],
+    "unknown": [
+      "Unknown",
+      "What nobody has noticed yet, which your Daybook can surface"
+    ]
+  },
+  "panes": {
+    "open": "Known to you and to others",
+    "hidden": "Known to you, not yet to others",
+    "blind": "Known to others, maybe not to you",
+    "unknown": "Not known yet, to anyone",
+    "feel": "How it should feel"
+  },
+  "questions": [
+    {
+      "id": "role",
+      "phase": "day1",
+      "pane": "open",
+      "type": "long",
+      "q": "What's your role, and what do people come to you for most?",
+      "hint": "Two or three sentences is plenty.",
+      "shapes": "Which sources the runs read first, and what counts as urgent."
+    },
+    {
+      "id": "moving",
+      "phase": "day1",
+      "pane": "open",
+      "type": "long",
+      "q": "What are the two or three things you're moving this month?",
+      "hint": "Projects, launches, deadlines. One line each.",
+      "shapes": "Your top picks each morning lean on these."
+    },
+    {
+      "id": "connectors",
+      "phase": "day1",
+      "pane": "open",
+      "type": "multi",
+      "q": "Which tools do you have connected to Claude?",
+      "hint": "Check what you use. You can add more later.",
+      "options": [
+        "Gmail",
+        "Google Calendar",
+        "Slack",
+        "Zoom",
+        "Granola",
+        "Jira",
+        "Google Drive",
+        "Notion",
+        "Other"
+      ],
+      "shapes": "Which sections your Daybook has. Meeting notes come from Zoom, Granola or both. No Jira, no Jira section."
+    },
+    {
+      "id": "goodday",
+      "phase": "day1",
+      "pane": "hidden",
+      "type": "long",
+      "q": "Walk me through a good workday. When do you plan, when are you in meetings, when do you do deep work?",
+      "hint": "For example: plan at 8, meetings 10 to 4, deep work after dinner.",
+      "shapes": "When your morning and later runs happen, and what the page shows at each hour."
+    },
+    {
+      "id": "priority",
+      "phase": "day1",
+      "pane": "hidden",
+      "type": "priority",
+      "q": "How do you decide what to do next during the day?",
+      "hint": "Pick the grid, or describe your own way.",
+      "options": [
+        "The 1 to 5 grid",
+        "My own way",
+        "Whatever is due first"
+      ],
+      "grid": [
+        [
+          1,
+          "Important and urgent"
+        ],
+        [
+          2,
+          "Urgent, not important"
+        ],
+        [
+          3,
+          "Important, soon"
+        ],
+        [
+          4,
+          "Important, can slide"
+        ],
+        [
+          5,
+          "Nice to have"
+        ]
+      ],
+      "shapes": "How your Do Now list is ranked, and the button you click to change a rank."
+    },
+    {
+      "id": "friction",
+      "phase": "day1",
+      "pane": "unknown",
+      "type": "long",
+      "q": "What is some friction in your process?",
+      "hint": "Zach found he would never go back and type a reply in his productivity app. The typing cost more than getting the next thing done. So every card ends in a click, because it's easier to click a button than to type a response. What's yours? What makes you skip reporting or updating: typing, opening another tool, remembering to look, a list that grows too long?",
+      "shapes": "What becomes a button, what is never asked, and how short the cards are."
+    },
+    {
+      "id": "email",
+      "phase": "day1",
+      "pane": "open",
+      "type": "long",
+      "q": "What should happen to your email?",
+      "hint": "Which mail needs a reply from you, which is only reference, which senders could be archived for good, and which mail must never be touched? Do you use labels or folders?",
+      "shapes": "Mail that needs you becomes a card. The runs suggest cleanup rules, and a rule only starts once you turn it on. Mail that names you or asks you something is never archived."
+    },
+    {
+      "id": "vibe",
+      "phase": "day1",
+      "pane": "feel",
+      "type": "vibe",
+      "q": "What vibe do you want? Picture your best workday: where are you, what does it look and sound like?",
+      "hint": "Zach chose an old English smoking room: ivory, bottle green, dark red, engraved headings. Anything works.",
+      "presets": [
+        "An old English smoking room",
+        "A quiet studio with morning light",
+        "A ship's bridge at night",
+        "A bright, busy kitchen",
+        "A plain white page"
+      ],
+      "shapes": "Colors, type, the names of the sections, and the voice of the morning brief."
+    },
+    {
+      "id": "name",
+      "phase": "day1",
+      "pane": "feel",
+      "type": "text",
+      "q": "What should your page be called?",
+      "hint": "Zach's is The Daybook. Yours can be anything.",
+      "shapes": "The title of your page."
+    },
+    {
+      "id": "jira",
+      "phase": "week1",
+      "pane": "open",
+      "type": "multi",
+      "needs": "Jira",
+      "q": "Do you want your Jira work on your Daybook?",
+      "hint": "Your runs read Jira and never change it. Each ticket gets a next step, and a Jira tab groups them by overdue, due soon and later. Pick what to bring in.",
+      "options": [
+        "My assigned tickets",
+        "Tickets I reported or watch",
+        "My team's current sprint",
+        "Epics I own",
+        "Not now"
+      ],
+      "shapes": "A Jira tab, Jira due dates in your morning review, and Jira work in your top three picks."
+    },
+    {
+      "id": "first",
+      "phase": "week1",
+      "pane": "hidden",
+      "type": "multi",
+      "q": "When you open your Daybook in the morning, what do you want to see first?",
+      "hint": "This is your morning review: read it, answer what needs you, then press Start my day.",
+      "options": [
+        "The brief",
+        "Today's three",
+        "Today's meetings",
+        "Invitations to answer",
+        "Jira due this week",
+        "What looks done"
+      ],
+      "shapes": "What your morning review shows, and in what order."
+    },
+    {
+      "id": "chased",
+      "phase": "week1",
+      "pane": "blind",
+      "type": "long",
+      "q": "What do people chase you for, or have to ask you twice?",
+      "shapes": "Which kinds of asks become cards first."
+    },
+    {
+      "id": "miss",
+      "phase": "week1",
+      "pane": "blind",
+      "type": "long",
+      "q": "What do you often miss?",
+      "hint": "Zach kept missing invites from people outside the company that never reached him. That became an Invitations section with Accept, Maybe and Decline buttons.",
+      "shapes": "A section or a check aimed at exactly that gap."
+    },
+    {
+      "id": "patterns",
+      "phase": "week1",
+      "pane": "blind",
+      "type": "choice",
+      "q": "May your runs look for patterns in your mail, chat and meetings?",
+      "hint": "For example, who waits on you longest, which threads go quiet, which meetings end with no next step. Read only, and nothing is shared.",
+      "options": [
+        "Yes",
+        "Not yet"
+      ],
+      "shapes": "A weekly list of what your Daybook noticed."
+    },
+    {
+      "id": "tried",
+      "phase": "week1",
+      "pane": "unknown",
+      "type": "long",
+      "q": "What productivity tools or habits have you tried before, and why did each stop?",
+      "shapes": "What your Daybook avoids repeating."
+    },
+    {
+      "id": "where",
+      "phase": "week1",
+      "pane": "unknown",
+      "type": "long",
+      "q": "Where are you all day? Browser tabs, calendar, chat, email, phone?",
+      "hint": "If you live in the browser, Claude can also build you a new-tab page: your Daybook one click away, top links for each project, and one click to tidy a project's tabs away and bring them back later.",
+      "shapes": "Where your Daybook lives and how you reach it."
+    },
+    {
+      "id": "reach",
+      "phase": "week1",
+      "pane": "unknown",
+      "type": "multi",
+      "q": "Where should your Daybook reach you, and when?",
+      "hint": "It only ever points you back to the page. You never have to reply in chat.",
+      "options": [
+        "Slack note after each run",
+        "Reminder before each meeting",
+        "Nudge when a card has waited too long",
+        "Email instead of Slack",
+        "None for now"
+      ],
+      "shapes": "The follow-ups each run sends you."
+    },
+    {
+      "id": "handoff",
+      "phase": "week1",
+      "pane": "open",
+      "type": "choice",
+      "q": "When you hand something off, how do you usually tell the person?",
+      "options": [
+        "Slack message",
+        "Email",
+        "In a meeting",
+        "It depends"
+      ],
+      "shapes": "The Delegate button drafts that message for you to edit and send."
+    },
+    {
+      "id": "feed",
+      "phase": "week1",
+      "pane": "open",
+      "type": "long",
+      "q": "Is there an agent, feed or list you'd like to bring things in from?",
+      "hint": "A weekly report, another assistant, a shared tracker.",
+      "shapes": "One more source for your runs."
+    },
+    {
+      "id": "howiwork",
+      "phase": "week1",
+      "pane": "hidden",
+      "type": "long",
+      "q": "Is there anything about how you work you'd like people to know?",
+      "hint": "Meeting lengths, when you reply, how you like to get asks. Optional. Your Daybook can turn it into a short card you choose to share.",
+      "shapes": "An optional How I work card."
+    }
+  ],
+  "talk": "Rather talk than type? Press the microphone next to an answer and speak. Or use your favorite dictation tool, or the microphone in a Claude chat, and paste the text here."
+}

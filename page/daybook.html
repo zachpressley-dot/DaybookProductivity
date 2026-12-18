@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daybook</title>
+<meta name="claude:search" content="A personal daily task page. Each morning a run fills it with a short brief, today's top three, and inbox cards to decide with one click: Done, Do, Delegate, Defer, File, Someday or Delete. It also lists handed-off work, deferred work by date, meeting prep, email cleanup suggestions and outside invitations to answer. Its look follows the owner's chosen vibe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link id="fonts" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#111;--sup:#111;--acc:#1d2bd8;--rule:#e3e3e3;--field:#f7f7f7;--mut:#5f5f5f;--head:Georgia,serif;--body:system-ui,sans-serif;--rad:0px;--pad:14px;--hc:none;--hv:normal;--ht:0;--hw:600;--rs:solid;--ground:var(--bg);color-scheme:light}
+:root.night{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);background-attachment:fixed;color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip;transition:background .5s,color .5s}
+@media(prefers-reduced-motion:reduce){body{transition:none}}
+a{color:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) 16px 64px}
+header{border-top:4px solid var(--sup);border-bottom:1px solid var(--rule);padding:16px 0 12px;text-align:center}
+header h1{margin:0;font:var(--hw) clamp(36px,6vw,56px)/1.05 var(--head);text-transform:var(--hc);font-variant:var(--hv);letter-spacing:var(--ht);color:var(--sup)}
+.dl{font-size:13px;color:var(--acc)}
+.tl{color:var(--mut);font-style:italic}
+.tools{display:flex;gap:14px;justify-content:center;margin-top:6px}
+.tabs{display:flex;justify-content:center;flex-wrap:wrap;border-bottom:1px solid var(--rule);margin-top:14px}
+.tabs button{border:0;border-bottom:3px solid transparent;background:none;border-radius:0;color:var(--mut);font:600 14px var(--head);padding:0 18px}
+.tabs button[aria-selected=true]{color:var(--sup);border-bottom-color:var(--acc)}
+.tabs span{color:var(--acc);margin-left:6px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:44px;margin-top:28px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);gap:28px}aside{border-left:0!important;padding-left:0!important}}
+main,aside{display:flex;flex-direction:column;gap:28px}
+aside{border-left:1px solid var(--rule);padding-left:28px}
+.view[hidden],section[hidden]{display:none!important}
+#v-defer,#v-jira,#v-review{max-width:880px;margin:28px auto 0;display:flex;flex-direction:column;gap:28px}
+#v-review .lead{text-align:center;color:var(--acc);margin:0}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.mnav b{font:var(--hw) 16px var(--head);color:var(--sup)}
+.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--rule);border-left:1px solid var(--rule);margin-top:10px}
+.mcal .wd{font-size:12px;color:var(--mut);text-align:center;padding:4px 0;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.mcal .dc{min-height:96px;padding:4px 5px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:3px}
+.mcal .dc.out{opacity:.35}
+.mcal .dc.td .dn{background:var(--acc);color:var(--bg);padding:0 5px}
+.mcal .dc.over{outline:2px dashed var(--acc);outline-offset:-3px}
+.mcal .dc.pick{cursor:pointer;background:var(--field)}
+.mcal .dn{font:600 13px var(--head);color:var(--sup);align-self:flex-start}
+.mcal button.it{min-height:0;width:100%;padding:3px 5px;border:0;border-left:3px solid var(--sup);border-radius:0;background:var(--field);color:var(--ink);font:13px/1.25 var(--body);text-align:left;cursor:grab;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mcal button.it.lt{border-left-color:var(--acc)}
+.mcal button.it.mv{outline:2px solid var(--acc)}
+.mcal .ct{display:none;font:600 13px var(--head);color:var(--acc)}
+.moving{border:1px solid var(--acc);color:var(--acc);padding:8px 12px;margin-top:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){.mcal .dc{min-height:54px;padding:3px}.mcal button.it{display:none}.mcal .ct{display:block}}
+h2{margin:0;font:var(--hw) 18px/1.3 var(--head);text-transform:var(--hc);font-variant:var(--hv);letter-spacing:var(--ht);color:var(--sup);padding-bottom:8px;border-bottom:1px var(--rs) var(--sup);display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+h2 small{font:500 13px var(--body);color:var(--acc)}
+h3{font:600 14px var(--head);color:var(--acc);margin:16px 0 0}
+.brief p{font-size:18px;margin:10px 0 0;text-wrap:pretty}
+.row{border-bottom:1px var(--rs) var(--rule);padding:var(--pad) 0;display:flex;flex-direction:column;gap:8px}
+.line{flex-direction:row;align-items:center;gap:14px}
+.num{font:600 22px var(--head);color:var(--acc);width:30px;flex:none}
+.t{font-weight:600}.t a{color:inherit;text-decoration:none}.t a:hover{text-decoration:underline}
+.sub{color:var(--mut);font-style:italic}
+.cap{font-size:13px;color:var(--acc)}
+.grow{flex:1}
+.next{border-left:3px solid var(--sup);padding-left:10px}.next b{font-size:12px;color:var(--sup);margin-right:6px}
+.btns{display:flex;flex-wrap:wrap;gap:0}.btns.gap{gap:8px}
+.btns:not(.gap) button+button{border-left:0}
+.gx{width:12px}.btns:not(.gap) .gx+button{border-left:1px solid var(--sup)}
+button{font:15px var(--body);min-height:44px;padding:0 15px;border:1px solid var(--sup);background:var(--bg);color:var(--sup);cursor:pointer;border-radius:var(--rad)}
+:root.round .btns:not(.gap){gap:6px}:root.round .btns:not(.gap) button+button{border-left:1px solid var(--sup)}
+:root.soft button:not(.link):not(.fill):not(.rk):not([role=tab]):not(.it){background:var(--field);border-color:transparent}
+.tabs button{border-radius:0!important;background:none!important}
+button.fill{background:var(--sup);color:var(--bg)}
+button.link{border:0;background:none;min-height:32px;padding:0;color:var(--acc);text-decoration:underline}
+button[disabled]{opacity:.5;cursor:wait}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,textarea{font:16px var(--body);color:var(--ink);background:var(--field);border:1px solid var(--rule);padding:8px 12px;min-height:44px;width:100%}
+textarea{min-height:90px;resize:vertical}
+.inl{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.inl label{display:flex;flex-direction:column;gap:4px;flex:1 1 180px}
+.lbl{font-size:13px;color:var(--mut)}
+code{font:13px ui-monospace,Menlo,monospace;background:var(--field);border:1px solid var(--rule);padding:6px 8px;display:block;overflow-wrap:anywhere}
+.empty{color:var(--mut);font-style:italic;padding:10px 0}
+.note{border:1px solid var(--acc);color:var(--acc);padding:10px 14px;margin-top:12px}
+.tag{font-size:11px;border:1px solid var(--acc);color:var(--acc);padding:1px 6px;margin-left:6px;white-space:nowrap}
+.late{color:var(--acc);font-weight:600}
+.ask{border-left:3px solid var(--acc);padding-left:10px;color:var(--acc);font-style:italic}
+.when{font:600 15px var(--head);color:var(--acc);white-space:nowrap}
+.rk{min-width:44px;padding:0;font:600 18px var(--head);flex:none}
+.rk.r1{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.rk.r2{border-color:var(--acc);color:var(--acc)}
+.rkp{display:flex;flex-wrap:wrap;gap:6px}.rkp button{min-height:40px;font-size:14px}
+.pk{border:1px solid var(--rule);background:var(--field);padding:10px;width:100%;max-width:330px}
+.pk-h{display:flex;justify-content:space-between;align-items:center;font:600 14px var(--head);color:var(--sup)}
+.pk-h button{border:0;background:none;min-width:44px;font-size:20px}
+.pk-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:6px}
+.pk-g span{font-size:12px;color:var(--mut);text-align:center}
+.pk-g button{min-height:38px;padding:0;border:1px solid transparent;background:none}
+.pk-g button.td{border-color:var(--acc)}.pk-g button.sel{background:var(--sup);color:var(--bg)}
+.pk-g button[disabled]{opacity:.3;cursor:default}
+.pk-q{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pk-q button{min-height:36px;padding:0 10px;font-size:14px}
+.pk-v{margin-top:6px;color:var(--mut);font-style:italic}
+footer{margin-top:36px;border-top:4px solid var(--sup);padding-top:12px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--mut);font-size:14px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--sup);color:var(--bg);padding:10px 16px;display:none;gap:14px;align-items:center;max-width:calc(100% - 32px);z-index:5}
+#toast button{min-height:36px;border-color:var(--bg);background:transparent;color:var(--bg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="dl" id="dateline"></div><h1 id="title">Daybook</h1><div class="tl" id="tagline"></div>
+<div class="tools"><button class="link" id="ink" type="button">Evening look</button></div></header>
+<nav class="tabs" role="tablist" aria-label="Views">
+<button role="tab" type="button" data-tab="today" id="tab-today">Today</button>
+<button role="tab" type="button" data-tab="defer" id="tab-defer"><span id="lab-calendar2">Calendar</span><span id="defer-n"></span></button>
+<button role="tab" type="button" data-tab="jira" id="tab-jira" hidden>Jira<span id="jira-n"></span></button>
+<button role="tab" type="button" data-tab="review" id="tab-review"><span id="lab-review2">Morning review</span></button>
+</nav>
+<div id="banner"></div>
+<div class="view" id="v-review" hidden><p class="lead">Read it, answer what needs you, then start.</p><div id="review"></div><div class="btns gap" style="justify-content:center"><button class="fill" type="button" data-start="1" id="startbtn">Start my day</button></div></div>
+<div class="view grid" id="v-today">
+<main>
+<section class="brief" id="s-brief"><h2><span id="lab-brief">Brief</span><small id="brief-when"></small></h2><div id="brief"><p class="empty">Opening...</p></div></section>
+<section id="s-top"><h2 id="lab-top">Today's three</h2><div id="top"></div></section>
+<section id="s-inv"><h2>Invitations <small>from outside</small></h2><div id="inv"></div></section>
+<section id="s-looks"><h2>Looks done</h2><div id="looks"></div></section>
+<section id="s-inbox"><h2><span id="lab-inbox">Inbox</span><small id="inbox-n"></small></h2><div id="inbox"></div></section>
+<section id="s-do"><h2><span id="lab-donow">Do now</span><small id="do-how"></small></h2><div id="donow"></div></section>
+</main>
+<aside>
+<section id="s-coming"><h2 id="lab-coming">Coming up</h2><div id="coming"></div></section>
+<section id="s-watch"><h2 id="lab-watching">Watching</h2><div id="watch"></div></section>
+<section id="s-email"><h2 id="lab-email">Email</h2><div id="email"></div></section>
+<section id="s-better"><h2 id="lab-better">Make it better</h2><div id="better"></div>
+<form id="fb" class="row" style="border:0"><label for="fbtext" class="lbl">What worked, what didn't, what would help</label><textarea id="fbtext"></textarea><div class="btns gap"><button class="fill" type="submit">Send note</button></div><div id="fbmsg" class="sub" aria-live="polite"></div></form></section>
+</aside>
+</div>
+<div class="view" id="v-defer" hidden><section><h2><span id="lab-calendar">Calendar</span><small id="defer-count"></small></h2><p class="sub" style="margin:10px 0 0">Drag a card to a new day, or tap it and then tap the day.</p><div id="cal"></div></section>
+<section><h2><span id="lab-deferred">Deferred</span></h2><div id="defer"></div></section></div>
+<div class="view" id="v-jira" hidden><section><h2>Jira <small id="jira-count"></small></h2><div id="jira"></div></section></div>
+<footer><span id="fresh"></span><span>Your clicks save at once. Your runs read them and fill this page.</span></footer>
+</div>
+<div id="toast" role="status" aria-live="polite"><span id="toastmsg"></span><button type="button" id="undo">Undo</button></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const href=u=>/^https:\/\//.test(u||'')?esc(u):'';
+const HEX=/^#[0-9a-fA-F]{6}$/,FONT=/^[A-Za-z0-9 ]{2,40}$/;
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addDays=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))};
+const fmtDay=s=>{if(!s)return'';const[y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
+const fmtTime=s=>s&&s.includes('T')?new Date(s).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';
+const daysBetween=(a,b)=>{const p=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)};
+let TODAY=iso(new Date());
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+// ---------- data ----------
+// A preview with no database runs on sample data held in memory, so the buttons can be tried anywhere.
+function memoryDb(seed){const C={};const subs=[];
+ const col=p=>(C[p]=C[p]||{});
+ const snap=(id,d)=>({id,exists:!!d,data:()=>d?JSON.parse(JSON.stringify(d)):undefined,metadata:{fromCache:false,hasPendingWrites:false}});
+ const fire=()=>subs.forEach(s=>s());
+ const docRef=(p,id)=>({id,get:async()=>snap(id,col(p)[id]),set:async d=>{col(p)[id]=JSON.parse(JSON.stringify(d));fire()},update:async d=>{if(!col(p)[id])throw{code:'invalid_argument'};Object.assign(col(p)[id],JSON.parse(JSON.stringify(d)));fire()},delete:async()=>{delete col(p)[id];fire()}});
+ const colRef=p=>({doc:id=>docRef(p,id||Math.random().toString(36).slice(2)),add:async d=>{const id=Math.random().toString(36).slice(2);col(p)[id]=JSON.parse(JSON.stringify(d));fire();return docRef(p,id)},
+  onSnapshot:(next)=>{const s=()=>{const docs=Object.entries(col(p)).map(([id,d])=>snap(id,d));next({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}})};subs.push(s);setTimeout(s,0);return()=>{}}});
+ for(const[p,rows]of Object.entries(seed))for(const[id,d]of Object.entries(rows))col(p)[id]=d;
+ return{collection:colRef,doc:path=>{const i=path.lastIndexOf('/');return docRef(path.slice(0,i),path.slice(i+1))}}}
+function sampleSeed(){const T=TODAY,now=new Date();const at=h=>{const d=new Date(now);d.setHours(h,0,0,0);return d.toISOString()};
+ return{config:{profile:{name:'Your Daybook',tagline:'Sample data. Try every button.',priority:{method:'grid'},sections:{invites:true,email:true,meetings:true,jira:true}}},
+ runs:{r1:{type:'Morning',ranAt:now.toISOString(),brief:'Two meetings today, the 11:00 review first. Three new cards are waiting and one thing looks done.',ideas:['Archive the weekly newsletter you keep deleting by hand','Ask before ranking items that come from the shared tracker']}},
+ cards:{
+  a:{task:'Reply to the venue about Thursday',triage:'Inbox',status:'Open',suggested:'Do',why:'A one-line reply',source:'Email',created:T},
+  b:{task:"Pull last month's numbers for the review",triage:'Inbox',status:'Open',suggested:'Delegate',why:'A data pull Claude can do',source:'Meeting',created:T},
+  c:{task:'Draft the onboarding plan',triage:'Inbox',status:'Open',suggested:'Defer',why:'Real work, due in two weeks',source:'Slack',created:T},
+  d:{task:'Prepare the 11:00 review slides',triage:'Do',status:'In progress',rank:1,rankWhy:'Rank 1: needed at 11:00',due:addDays(T,-1),top:T,nextStep:'Add the three charts and send to Sam',created:T},
+  e:{task:'Book the team offsite room',triage:'Do',status:'Open',rank:3,rankWhy:'Rank 3: needed by next week',due:addDays(T,-8),created:T},
+  f:{task:'Send the welcome note to the new hire',triage:'Do',status:'Open',looksDone:true,evidenceNote:'You sent it in Slack this morning',created:T},
+  g:{task:'Review the vendor contract summary',triage:'Delegate',status:'Delegated',delegatedTo:'Claude',followUp:addDays(T,2),created:T},
+  h:{task:'Plan the Q2 kickoff agenda',triage:'Defer',status:'Open',due:addDays(T,9),created:T},
+  i:{task:'Write the year-end summary',triage:'Defer',status:'Open',due:addDays(T,3),created:T},
+  j:{task:'Build the weekly pipeline report',source:'Jira',jiraKey:'OPS-101',jiraStatus:'In Progress',triage:'Do',status:'In progress',due:addDays(T,2),points:3,nextStep:'Add the stage filter, then ask Sam to check the totals',doneWhen:'The report runs every Monday with no manual steps',created:T},
+  k:{task:'Clean up old dashboard filters',source:'Jira',jiraKey:'OPS-87',jiraStatus:'To Do',triage:'Do',status:'Open',due:addDays(T,-3),points:2,created:T}},
+ invites:{i1:{title:'Partner check-in',start:at(15),organizer:'A partner company',created:T}},
+ rules:{x1:{rule:'Archive weekly product newsletters',why:'About 12 a month, never opened',filter:'from:(news@example.com)',status:'Proposed'}},
+ meetings:{m1:{title:'Monthly review',start:at(11),end:at(12),prep:'Bring the three charts; Sam wants the trend first.'},m2:{title:'1:1 with Sam',start:at(14),end:at(14)}}}}
+
+let db=null,preview=false,Q=null;
+const S={cfg:{},cards:[],invites:[],rules:[],meetings:[],runs:[],answers:{},tab:'today',open:{},pick:{},keep:{},loaded:{},err:{}};
+const SECT=['brief','top','inbox','donow','watching','deferred','email','coming','better','calendar','review'];
+
+// ---------- look ----------
+function nightNow(){const o=store.get('ink-'+TODAY);if(o)return o==='night';const at=(S.cfg.nightAt||'').match(/^(\d\d):(\d\d)$/);if(at){const n=new Date();return n.getHours()*60+n.getMinutes()>=(+at[1])*60+(+at[2])}return matchMedia('(prefers-color-scheme: dark)').matches}
+function applyLook(){const th=S.cfg.theme||{};const night=nightNow()&&th.night;const p=night?th.night:th;const r=document.documentElement.style;
+ const map={bg:'--bg',ink:'--ink',support:'--sup',accent:'--acc',rule:'--rule',field:'--field',muted:'--mut'};
+ for(const[k,v]of Object.entries(map))if(HEX.test(p[k]||''))r.setProperty(v,p[k]);
+ // shapes and type from the vibe
+ const rad=th.buttons==='pill'?999:Math.max(0,Math.min(24,+th.radius||0));r.setProperty('--rad',rad+'px');
+ document.documentElement.classList.toggle('round',rad>3);document.documentElement.classList.toggle('soft',th.buttons==='soft');
+ r.setProperty('--pad',th.density==='compact'?'9px':'14px');
+ r.setProperty('--hc',th.headCase==='uppercase'?'uppercase':'none');r.setProperty('--hv',th.headCase==='small-caps'?'small-caps':'normal');
+ r.setProperty('--ht',Math.max(0,Math.min(0.25,+th.headTrack||0)).toFixed(2)+'em');r.setProperty('--hw',String([400,500,600,700,800].includes(+th.headWeight)?+th.headWeight:600));
+ r.setProperty('--rs',['solid','double','dotted','dashed','none'].includes(th.ruleStyle)?th.ruleStyle:'solid');
+ r.setProperty('--ground',!night&&HEX.test(th.groundTo||'')&&HEX.test(p.bg||'')?`linear-gradient(180deg,${p.bg},${th.groundTo})`:'var(--bg)');
+ document.documentElement.classList.toggle('night',!!night);
+ if(FONT.test(th.fontHead||''))r.setProperty('--head',`'${th.fontHead}',Georgia,serif`);if(FONT.test(th.fontBody||''))r.setProperty('--body',`'${th.fontBody}',system-ui,sans-serif`);
+ const fams=[...new Set([th.fontHead,th.fontBody].filter(f=>FONT.test(f||'')))];$('fonts').href=fams.length?`https://fonts.googleapis.com/css2?${fams.map(f=>'family='+f.replace(/ /g,'+')+':wght@400;500;600;700;800').join('&')}&display=swap`:'';
+ $('ink').hidden=!th.night;$('ink').textContent=night?'Day look':'Evening look';
+ const L=Object.assign({},(S.cfg.labels||{}),(th.labels||{}));
+ for(const k of SECT){const el=$('lab-'+k);if(el&&L[k])el.textContent=L[k]}if(L.calendar)$('lab-calendar2').textContent=L.calendar;if(L.review)$('lab-review2').textContent=L.review;if(L.start)$('startbtn').textContent=L.start;
+ const name=S.cfg.name||'Daybook';$('title').textContent=name;document.title=name;$('tagline').textContent=S.cfg.tagline||th.tagline||'';
+ $('dateline').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}
+$('ink').addEventListener('click',()=>{store.set('ink-'+TODAY,nightNow()?'day':'night');applyLook()});
+
+// ---------- priorities ----------
+const GRID=[[1,'Important and urgent'],[2,'Urgent, not important'],[3,'Important, soon'],[4,'Important, can slide'],[5,'Nice to have']];
+function levels(){const p=S.cfg.priority||{};if(p.method==='own'&&Array.isArray(p.levels)&&p.levels.length)return p.levels.map(x=>[String(x[0]),String(x[1]||'')]);if(p.method==='due')return[];return GRID.map(([k,l])=>[String(k),l])}
+const rankOf=r=>{const L=levels().map(x=>x[0]);const v=r.rank==null?'':String(r.rank);return L.includes(v)?v:''};
+const rankIdx=r=>{const L=levels().map(x=>x[0]);const i=L.indexOf(rankOf(r));return i<0?Math.floor(L.length/2):i};
+const dueOf=r=>(r.due||'').slice(0,10);
+const daysIn=r=>{const d=dueOf(r);return d&&d<=TODAY?daysBetween(d,TODAY):0};
+
+// ---------- writes ----------
+const chain={};let lastUndo=null;
+function upd(id,patch,undoPatch,msg){const row=document.querySelector(`[data-id="${CSS.escape(id)}"]`);row&&row.querySelectorAll('button').forEach(b=>b.disabled=true);
+ const run=(chain[id]||Promise.resolve()).then(()=>db.collection('cards').doc(id).update(Object.assign({},patch,{decidedAt:TODAY,updatedBy:'page'})))
+  .then(()=>{lastUndo=undoPatch?{id,patch:undoPatch}:null;toast(msg,!!undoPatch)})
+  .catch(e=>{row&&row.querySelectorAll('button').forEach(b=>b.disabled=false);toast(`Didn't save (${e&&e.code||'error'}).`,false)});
+ chain[id]=run.catch(()=>{});return run}
+function setIn(colName,id,patch,msg){return db.collection(colName).doc(id).update(patch).then(()=>toast(msg,false)).catch(e=>toast(`Didn't save (${e&&e.code||'error'}).`,false))}
+function toast(m,undo){$('toastmsg').textContent=m;$('undo').style.display=undo?'':'none';$('toast').style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.display='none',7000)}
+$('undo').addEventListener('click',()=>{if(!lastUndo)return;const u=lastUndo;lastUndo=null;$('toast').style.display='none';upd(u.id,u.patch,null,'Put back')});
+const was=(r,keys)=>Object.fromEntries(keys.map(k=>[k,r[k]??null]));
+const card=id=>S.cards.find(c=>c.id===id);
+const noteOf=r=>{const el=document.querySelector(`[data-note="${CSS.escape(r.id)}"]`);const v=el&&el.value.trim();return v?{note:v}:{}};
+const ACT={
+ Done:r=>upd(r.id,Object.assign({status:'Done',looksDone:false},r.triage==='Inbox'?{triage:'Do'}:{},noteOf(r)),was(r,['status','triage','looksDone']),'Done, off your list'),
+ Do:r=>upd(r.id,Object.assign({triage:'Do',status:r.status==='In progress'?'In progress':'Open',due:TODAY},noteOf(r)),was(r,['triage','status','due']),'On your list for today'),
+ File:r=>upd(r.id,Object.assign({triage:'File',status:'Dropped'},noteOf(r)),was(r,['triage','status']),'Filed, off your list'),
+ Someday:r=>upd(r.id,Object.assign({triage:'Someday',status:'Someday'},noteOf(r)),was(r,['triage','status']),'Moved to Someday'),
+ Delete:r=>upd(r.id,Object.assign({triage:'Delete',status:'Dropped'},noteOf(r)),was(r,['triage','status']),'Deleted from your list'),
+ Delegate:r=>{S.open[r.id]=S.open[r.id]==='Delegate'?null:'Delegate';delete S.pick[r.id];render()},
+ Defer:r=>{S.open[r.id]=S.open[r.id]==='Defer'?null:'Defer';delete S.pick[r.id];render()},
+ Move:r=>{S.open[r.id]=S.open[r.id]==='Move'?null:'Move';render()},
+ Rank:r=>{S.open[r.id]=S.open[r.id]==='Rank'?null:'Rank';render()},
+ confirm:r=>upd(r.id,{status:'Done',looksDone:false},{status:r.status||'Open',looksDone:true},'Confirmed done'),
+ notyet:r=>upd(r.id,{looksDone:false,notYet:TODAY},{looksDone:true,notYet:r.notYet??null},'Kept open'),
+ keep:r=>upd(r.id,{due:TODAY},was(r,['due']),'Kept. Asked again in a week.'),
+ back:r=>upd(r.id,{triage:'Inbox',status:'Open'},was(r,['triage','status']),'Back in your inbox')};
+function commit(id){const r=card(id);if(!r)return;const kind=S.open[id];const day=(S.pick[id]||{}).sel;
+ if(kind==='Delegate'){const who=((document.querySelector(`[data-who="${CSS.escape(id)}"]`)||{}).value||'Claude').trim()||'Claude';const msg=((document.querySelector(`[data-msg="${CSS.escape(id)}"]`)||{}).value||'').trim();const send=!!(document.querySelector(`[data-send="${CSS.escape(id)}"]`)||{}).checked;
+  delete S.open[id];upd(id,Object.assign({triage:'Delegate',status:'Delegated',delegatedTo:who,followUp:day||addDays(TODAY,3),draft:msg||null,sendApproved:send&&!/^claude$/i.test(who),sent:false},noteOf(r)),was(r,['triage','status','delegatedTo','followUp','draft','sendApproved']),send&&!/^claude$/i.test(who)?`Handed to ${who}. Your next run sends the message.`:`Handed to ${who}`)}
+ if(kind==='Defer'||kind==='Move'){if(!day){toast('Pick a day first',false);return}delete S.open[id];delete S.pick[id];
+  upd(id,Object.assign(kind==='Defer'?{triage:'Defer',status:r.status==='In progress'?'In progress':'Open'}:{},{due:day},noteOf(r)),was(r,['triage','status','due']),`${kind==='Defer'?'Deferred':'Moved'} to ${fmtDay(day)}`)}}
+async function feedback(item,signal,chose,ref){if(!db)return;await db.collection('feedback').add({item:String(item).slice(0,120),signal,chose:chose||null,ref:ref||null,date:TODAY,resolved:false})}
+
+// ---------- date picker (built in: the browser's own picker often fails inside an artifact) ----------
+const MONTHS=[...Array(12)].map((_,i)=>new Date(2000,i,1).toLocaleDateString(undefined,{month:'long'}));
+function picker(id,def){const st=S.pick[id]||(S.pick[id]={sel:def||'',m:(def||TODAY).slice(0,7)});const[y,m]=st.m.split('-').map(Number);const lead=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();
+ const wd=new Date().getDay();const quick=[['Tomorrow',addDays(TODAY,1)],['Next Monday',addDays(TODAY,((8-wd)%7)||7)],['In a week',addDays(TODAY,7)],['In two weeks',addDays(TODAY,14)],['In a month',addDays(TODAY,30)]];
+ let g=['S','M','T','W','T','F','S'].map(x=>`<span>${x}</span>`).join('')+'<span></span>'.repeat(lead);
+ for(let d=1;d<=n;d++){const s=`${st.m}-${pad(d)}`;g+=`<button type="button" data-pk="${esc(id)}" data-d="${s}" class="${s===st.sel?'sel':''}${s===TODAY?' td':''}"${s<TODAY?' disabled':''} aria-label="${esc(fmtDay(s))}">${d}</button>`}
+ const prevM=iso(new Date(y,m-2,1)).slice(0,7),nextM=iso(new Date(y,m,1)).slice(0,7);
+ return`<div class="pk"><div class="pk-h"><button type="button" data-pkm="${esc(id)}" data-to="${prevM}" aria-label="Previous month"${st.m<=TODAY.slice(0,7)?' disabled':''}>&lsaquo;</button><span>${esc(MONTHS[m-1])} ${y}</span><button type="button" data-pkm="${esc(id)}" data-to="${nextM}" aria-label="Next month">&rsaquo;</button></div><div class="pk-g">${g}</div>
+ <div class="pk-q">${quick.map(([l,s])=>`<button type="button" data-pk="${esc(id)}" data-d="${s}"${s===st.sel?' class="fill"':''}>${l}</button>`).join('')}</div><div class="pk-v">${st.sel?'Picked '+esc(fmtDay(st.sel)):'Pick a day'}</div></div>`}
+
+// ---------- render ----------
+const title=r=>{const t=esc(r.task||'Untitled');const u=href(r.link);return u?`<a href="${u}">${t}</a>`:t};
+const isOpen=r=>!['Done','Dropped'].includes(r.status);
+function render(){
+ document.querySelectorAll('[data-note]').forEach(el=>S.keep['n:'+el.dataset.note]=el.value);document.querySelectorAll('[data-who]').forEach(el=>S.keep['w:'+el.dataset.who]=el.value);document.querySelectorAll('[data-msg]').forEach(el=>S.keep['m:'+el.dataset.msg]=el.value);
+ const sec=S.cfg.sections||{};
+ // brief
+ const run=S.runs.slice().sort((a,b)=>String(b.ranAt||'').localeCompare(String(a.ranAt||'')))[0];
+ $('brief-when').textContent=run?`${run.type||''} · ${fmtDay(String(run.ranAt||'').slice(0,10))} ${fmtTime(run.ranAt)}`:'';
+ const briefHtml=run&&run.brief?`<p>${esc(run.brief)}</p>`:`<p class="empty">${S.loaded.runs?'No brief yet. Your first morning run writes one.':'Opening...'}</p>`;$('brief').innerHTML=briefHtml;
+ const open=S.cards.filter(isOpen);
+ // top three
+ const top=S.cards.filter(r=>r.top===TODAY).slice(0,3);
+ $('s-top').hidden=!top.length;
+ const topHtml=top.map((r,i)=>{const d=r.status==='Done';return`<div class="row line" data-id="${esc(r.id)}"><span class="num">${i+1}</span><div class="grow"><div class="t"${d?' style="text-decoration:line-through"':''}>${title(r)}</div>${r.nextStep&&!d?`<div class="next"><b>Next</b>${esc(r.nextStep)}</div>`:''}</div>${d?'<span class="cap">done</span>':`<button data-act="Done" data-id="${esc(r.id)}">Done</button>`}</div>`}).join('');$('top').innerHTML=topHtml;
+ // invitations
+ const inv=S.invites.filter(v=>!v.sent&&Date.parse(v.start||0)>Date.now()-36e5).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+ $('s-inv').hidden=sec.invites===false||!inv.length;
+ const invHtml=inv.map(v=>`<div class="row" data-inv="${esc(v.id)}"><div><span class="when">${esc(fmtDay(String(v.start).slice(0,10)))} ${esc(fmtTime(v.start))}</span> <span class="t">${esc(v.title||'Invitation')}</span></div><div class="sub">from ${esc(v.organizer||'someone outside')}</div>
+  ${v.answer?`<div class="cap">You chose ${esc({accepted:'Accept',tentative:'Maybe',declined:'Decline'}[v.answer]||v.answer)}. Your next run sends it. <button class="link" data-rsvp="" data-vid="${esc(v.id)}">Change</button></div>`:`<div class="btns"><button class="fill" data-rsvp="accepted" data-vid="${esc(v.id)}">Accept</button><button data-rsvp="tentative" data-vid="${esc(v.id)}">Maybe</button><button data-rsvp="declined" data-vid="${esc(v.id)}">Decline</button></div>`}</div>`).join('');$('inv').innerHTML=invHtml;
+ // looks done
+ const looks=open.filter(r=>r.looksDone);$('s-looks').hidden=!looks.length;
+ const looksHtml=looks.map(r=>`<div class="row" data-id="${esc(r.id)}"><div class="t">${title(r)}</div><div class="sub">${esc(r.evidenceNote||'Your run found signs this is done.')} ${href(r.evidence)?`<a href="${href(r.evidence)}">See it</a>`:''}</div><div class="btns"><button class="fill" data-act="confirm" data-id="${esc(r.id)}">Confirm</button><button data-act="notyet" data-id="${esc(r.id)}">Not yet</button></div></div>`).join('');$('looks').innerHTML=looksHtml;
+ // inbox
+ const inbox=open.filter(r=>r.triage==='Inbox');$('inbox-n').textContent=inbox.length?`${inbox.length} waiting`:'';
+ $('inbox').innerHTML=inbox.length?inbox.map(inboxCard).join(''):`<p class="empty">${S.loaded.cards?'Inbox clear.':'Opening...'}</p>`;
+ // do now
+ const L=levels();$('do-how').textContent=L.length?'most important first':'soonest first';
+ const doNow=open.filter(r=>r.triage==='Do'&&!r.looksDone&&r.source!=='Jira').sort((a,b)=>L.length?(rankIdx(a)-rankIdx(b)||daysIn(b)-daysIn(a)):(dueOf(a)||'9').localeCompare(dueOf(b)||'9'));
+ $('donow').innerHTML=doNow.length?doNow.map(doRow).join(''):'<p class="empty">Nothing on your list.</p>';
+ // coming up
+ const meet=S.meetings.filter(m=>!m.canceled&&Date.parse(m.end||m.start||0)>Date.now()).sort((a,b)=>String(a.start).localeCompare(String(b.start))).slice(0,3);
+ $('s-coming').hidden=sec.meetings===false;
+ $('coming').innerHTML=meet.length?meet.map(m=>`<div class="row"><div><span class="when">${String(m.start).slice(0,10)!==TODAY?esc(fmtDay(String(m.start).slice(0,10)))+' · ':''}${esc(fmtTime(m.start))}</span> <span class="t">${esc(m.title||'Meeting')}</span></div>${m.prep?`<div class="next"><b>Prep</b>${esc(m.prep)}</div>`:''}${href(m.prepLink)||href(m.link)?`<div>${href(m.link)?`<a href="${href(m.link)}">Join</a>`:''}${href(m.link)&&href(m.prepLink)?' · ':''}${href(m.prepLink)?`<a href="${href(m.prepLink)}">Prep notes</a>`:''}</div>`:''}</div>`).join(''):'<p class="empty">No more meetings your runs know of.</p>';
+ renderReview({briefHtml,topHtml,invHtml,looksHtml,run});renderCal();renderJira();
+ // watching
+ const watch=open.filter(r=>r.triage==='Delegate'||r.status==='Delegated');$('s-watch').hidden=!watch.length;
+ $('watch').innerHTML=watch.map(r=>`<div class="row" data-id="${esc(r.id)}"><div><span class="t">${esc(r.delegatedTo||'Someone')}</span>: ${title(r)}</div><div class="cap">${r.followUp?'check '+esc(fmtDay(r.followUp)):'no check date'}${r.sendApproved&&!r.sent?' · message goes out at your next run':''}${r.sent?' · message sent':''}</div>${r.draft&&!r.sent?`<div class="btns gap"><button class="link" data-copy="${esc(r.draft)}">Copy the message</button></div>`:''}<div class="btns"><button data-act="Done" data-id="${esc(r.id)}">It's done</button><button data-act="back" data-id="${esc(r.id)}">Take it back</button></div></div>`).join('');
+ // email rules
+ const rules=S.rules.filter(x=>x.status==='Proposed');$('s-email').hidden=sec.email===false||!rules.length;
+ $('email').innerHTML=rules.map(x=>`<div class="row"><div class="t">${esc(x.rule)}</div><div class="sub">${esc(x.why||'')}</div>${x.filter?`<code>${esc(x.filter)}</code>`:''}<div class="btns gap"><button class="fill" data-rule="Active" data-rid="${esc(x.id)}">Archive these from now on</button>${x.filter?`<button data-copy="${esc(x.filter)}">Copy the filter</button>`:''}<button class="link" data-rule="Retired" data-rid="${esc(x.id)}">Not now</button></div></div>`).join('');
+ // make it better: the run's ideas, then one setup question still open
+ const ideas=(run&&Array.isArray(run.ideas)?run.ideas:[]).slice(0,3).filter(x=>!S.answered||!S.answered.has(x));
+ const has=n=>(S.answers.connectors||[]).includes(n);const wq=Q?Q.questions.filter(q=>q.phase==='week1'&&S.answers[q.id]==null&&(!q.needs||has(q.needs)))[0]:null;
+ $('better').innerHTML=(ideas.length?'<p class="sub">Ideas from your last run:</p>'+ideas.map((x,i)=>`<div class="row"><div>${esc(x)}</div><div class="btns gap"><button class="fill" data-idea="Yes" data-i="${i}">Yes, do this</button><button data-idea="No" data-i="${i}">Not this</button></div></div>`).join(''):'')+
+  (wq?`<div class="row"><div class="lbl">A question to fit this to you</div><div class="t">${esc(wq.q)}</div>${wq.hint?`<div class="sub">${esc(wq.hint)}</div>`:''}${wq.type==='multi'?`<div style="display:flex;flex-direction:column;gap:6px">${wq.options.map((o,i)=>`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-wm="${esc(o)}" id="wm${i}" style="width:18px;min-height:18px">${esc(o)}</label>`).join('')}</div><div class="btns gap"><button class="fill" data-wq="${esc(wq.id)}" data-multi="1">Save answer</button><button class="link" data-wq="${esc(wq.id)}" data-v="skip">Skip</button></div>`:wq.options&&wq.type!=='long'?`<div class="btns gap">${wq.options.map(o=>`<button data-wq="${esc(wq.id)}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:`<textarea id="wqa" aria-label="Your answer"></textarea><div class="btns gap"><button class="fill" data-wq="${esc(wq.id)}">Save answer</button><button class="link" data-wq="${esc(wq.id)}" data-v="skip">Skip</button></div>`}</div>`:'');
+ S.ideaList=ideas;
+ // deferred
+ const def=open.filter(r=>r.triage==='Defer').sort((a,b)=>(dueOf(a)||'9').localeCompare(dueOf(b)||'9'));const dueNow=def.filter(r=>dueOf(r)&&dueOf(r)<=TODAY);
+ $('defer-n').textContent=def.length?` ${dueNow.length?dueNow.length+' due':def.length}`:'';$('defer-count').textContent=def.length?`${def.length} deferred${dueNow.length?' · '+dueNow.length+' due now':''}`:'';
+ let lastG='';$('defer').innerHTML=def.length?def.map(r=>{const d=dueOf(r);const g=!d?'No date':d<TODAY?'Past the date':d===TODAY?'Today':fmtDay(d);const h=g!==lastG?`<h3>${esc(g)}</h3>`:'';lastG=g;
+  return h+`<div class="row" data-id="${esc(r.id)}"><div class="t">${title(r)}</div><div class="cap">${d?(d<TODAY?`<span class="late">was due ${esc(fmtDay(d))}</span>`:d===TODAY?'<span class="late">comes back today</span>':'deferred to '+esc(fmtDay(d))):'no date'}${r.source?' · '+esc(r.source):''}</div>${r.note?`<div class="sub">${esc(r.note)}</div>`:''}
+  <div class="btns"><button data-act="Do" data-id="${esc(r.id)}">Do today</button><button data-act="Move" data-id="${esc(r.id)}">New date</button><button data-act="back" data-id="${esc(r.id)}">Back to inbox</button></div>${S.open[r.id]==='Move'?`<div class="inl">${picker(r.id,d>TODAY?d:'')}<button class="fill" data-commit="${esc(r.id)}">Move it</button></div>`:''}</div>`}).join(''):'<p class="empty">Nothing deferred. Defer an inbox card and it waits here for its day.</p>';
+ $('fresh').textContent=preview?'Preview with sample data. Nothing is saved.':(S.last?`Last change ${fmtTime(S.last)}`:'');
+}
+// Morning review: the first screen of the day. What it shows, and in what order, follows the "first" answer.
+const REVIEW_DEFAULT=['The brief',"Today's three","Today's meetings",'Invitations to answer','Jira due this week','What looks done'];
+function renderReview(x){const order=Array.isArray(S.answers.first)&&S.answers.first.length?S.answers.first:REVIEW_DEFAULT;const L=Object.assign({},S.cfg.labels||{},(S.cfg.theme||{}).labels||{});
+ const meetToday=S.meetings.filter(m=>!m.canceled&&String(m.start||'').slice(0,10)===TODAY).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+ const jiraWeek=S.cards.filter(r=>r.source==='Jira'&&isOpen(r)&&dueOf(r)&&dueOf(r)<=addDays(TODAY,7)).sort((a,b)=>dueOf(a).localeCompare(dueOf(b)));
+ const sec=(t,small,body)=>body?`<section><h2><span>${esc(t)}</span>${small?`<small>${esc(small)}</small>`:''}</h2>${body}</section>`:'';
+ const parts={'The brief':sec(L.brief||'Brief',$('brief-when').textContent,x.briefHtml),
+  "Today's three":sec(L.top||"Today's three",'',x.topHtml),
+  "Today's meetings":sec(L.coming||"Today's meetings",meetToday.length?meetToday.length+' today':'',meetToday.map(m=>`<div class="row"><div><span class="when">${esc(fmtTime(m.start))}</span> <span class="t">${esc(m.title||'Meeting')}</span></div>${m.prep?`<div class="next"><b>Prep</b>${esc(m.prep)}</div>`:''}</div>`).join('')),
+  'Invitations to answer':sec('Invitations','from outside',x.invHtml),
+  'Jira due this week':sec('Jira due',jiraWeek.length?jiraWeek.length+' this week':'',jiraWeek.slice(0,6).map(jiraRow).join('')+(jiraWeek.length?'<button class="link" data-tab="jira">All your Jira work</button>':'')),
+  'What looks done':sec('Looks done','',x.looksHtml)};
+ const html=order.map(k=>parts[k]||'').join('');
+ $('review').innerHTML=html||'<p class="empty">Nothing needs you before you start. Press the button below.</p>'}
+
+// Calendar: deferred cards on a month grid. Drag one to a new day, or tap it and then the day.
+const WDAYS=[...Array(7)].map((_,i)=>new Date(2024,0,7+i).toLocaleDateString(undefined,{weekday:'short'}));
+function renderCal(){const D=S.cards.filter(r=>isOpen(r)&&r.triage==='Defer'&&dueOf(r));const by={};for(const r of D)(by[dueOf(r)]=by[dueOf(r)]||[]).push(r);
+ const ym=S.calM||(S.calM=TODAY.slice(0,7));const[y,m]=ym.split('-').map(Number);const lead=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();
+ let g=WDAYS.map(w=>`<div class="wd">${esc(w)}</div>`).join('');
+ const prevN=new Date(y,m-1,0).getDate();for(let k=lead;k>0;k--)g+=`<div class="dc out"><span class="dn">${prevN-k+1}</span></div>`;
+ for(let d=1;d<=n;d++){const day=`${ym}-${pad(d)}`;const list=by[day]||[];const past=day<TODAY;
+  g+=`<div class="dc${day===TODAY?' td':''}${S.moving&&!past?' pick':''}" data-day="${day}" aria-label="${esc(fmtDay(day))}${list.length?', '+list.length+' deferred':''}"><span class="dn">${d}</span>${list.map(r=>`<button type="button" class="it${day<=TODAY?' lt':''}${S.moving===r.id?' mv':''}" draggable="true" data-drag="${esc(r.id)}" data-pickmv="${esc(r.id)}" title="${esc(r.task||'')}">${esc(r.task||'Untitled')}</button>`).join('')}${list.length?`<span class="ct">${list.length}</span>`:''}</div>`}
+ const tail=(7-(lead+n)%7)%7;for(let d=1;d<=tail;d++)g+=`<div class="dc out"><span class="dn">${d}</span></div>`;
+ const prevM=iso(new Date(y,m-2,1)).slice(0,7),nextM=iso(new Date(y,m,1)).slice(0,7);const mv=S.moving&&card(S.moving);
+ $('cal').innerHTML=`<div class="mnav"><button class="link" data-calm="${prevM}">&lsaquo; ${esc(MONTHS[(m+10)%12])}</button><b>${esc(MONTHS[m-1])} ${y}</b><button class="link" data-calm="${nextM}">${esc(MONTHS[m%12])} &rsaquo;</button></div>
+ ${mv?`<div class="moving">Moving "${esc(mv.task||'')}". Tap a day, today or later. <button class="link" data-cancelmv="1">Cancel</button></div>`:''}<div class="mcal">${g}</div>`}
+function moveTo(id,day){const r=card(id);S.moving=null;if(!r||!db||day<TODAY){render();return}if(dueOf(r)===day){render();return}upd(id,{due:day},was(r,['due']),`Moved to ${fmtDay(day)}`)}
+
+// Jira: read only. Each ticket's next step comes from the morning run.
+function jiraRow(r){const k=esc(r.jiraKey||'');const ln=href(r.link);const d=dueOf(r);const late=d&&d<TODAY;
+ return`<div class="row"><div>${k?(ln?`<a class="cap" href="${ln}">${k}</a> `:`<span class="cap">${k}</span> `):''}<span class="t">${esc(r.task||'')}</span>${r.points?`<span class="tag">${esc(r.points)} pt</span>`:''}</div>
+ <div class="cap">${esc(r.jiraStatus||r.status||'')}${r.start?' · starts '+esc(fmtDay(r.start)):''} · ${d?(late?`<span class="late">due ${esc(fmtDay(d))}, ${daysBetween(d,TODAY)} days late</span>`:'due '+esc(fmtDay(d))):'no due date'}</div>
+ ${r.nextStep?`<div class="next"><b>Next</b>${esc(r.nextStep)}</div>`:'<div class="sub">No next step yet. Your morning run writes one.</div>'}${r.doneWhen?`<details><summary class="sub">Done when</summary><p>${esc(r.doneWhen)}</p></details>`:''}</div>`}
+function renderJira(){const J=S.cards.filter(r=>r.source==='Jira'&&isOpen(r)).sort((a,b)=>(dueOf(a)||'9').localeCompare(dueOf(b)||'9'));const sec=S.cfg.sections||{};
+ $('tab-jira').hidden=!(sec.jira||J.length);const two=addDays(TODAY,14);
+ const late=J.filter(r=>dueOf(r)&&dueOf(r)<TODAY),soon=J.filter(r=>dueOf(r)&&dueOf(r)>=TODAY&&dueOf(r)<=two),later=J.filter(r=>!dueOf(r)||dueOf(r)>two);
+ $('jira-n').textContent=J.length?` ${late.length+soon.filter(r=>dueOf(r)===TODAY).length||''}`.trimEnd():'';$('jira-count').textContent=J.length?`${late.length} overdue · ${soon.length} due soon · ${later.length} later`:'';
+ const grp=(t,l)=>l.length?`<h3>${esc(t)}</h3>`+l.map(jiraRow).join(''):'';
+ $('jira').innerHTML=J.length?grp('Overdue',late)+grp('Due in the next two weeks',soon)+grp('Later or no date',later):'<p class="empty">No open Jira work. Your morning run brings it in once Jira is connected.</p>'}
+
+function inboxCard(r){const id=esc(r.id),o=S.open[r.id];const b=a=>`<button data-act="${a}" data-id="${id}"${r.suggested===a?' class="fill"':''}>${a}</button>`;
+ const who=S.keep['w:'+r.id]??(r.suggestedTo||'Claude');const msg=S.keep['m:'+r.id]??(r.draft||`Hi ${who}, could you take this on: ${r.task||''}? Thank you.`);
+ return`<div class="row" data-id="${id}"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div class="t">${title(r)}</div><span class="cap">${esc(r.source||'')}</span></div>${r.why?`<div class="sub">${esc(r.why)}</div>`:''}
+ <div class="btns">${b('Done')}<span class="gx"></span>${b('Do')}${b('Delegate')}${b('Defer')}<span class="gx"></span>${b('File')}${b('Someday')}${b('Delete')}</div>
+ ${o==='Delegate'?`<div class="inl"><label><span class="lbl">To whom</span><input data-who="${id}" value="${esc(who)}"></label><div><span class="lbl">Check on</span>${picker(r.id,addDays(TODAY,3))}</div></div>
+  <label class="lbl" for="m-${id}">Message to send them (edit it, or leave it for Claude)</label><textarea id="m-${id}" data-msg="${id}">${esc(msg)}</textarea>
+  ${S.cfg.canSend?`<label class="lbl" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-send="${id}" style="width:18px;min-height:18px"> Send it for me at my next run</label>`:''}
+  <div class="btns gap"><button class="fill" data-commit="${id}">Hand it off</button><button data-copymsg="${id}">Copy the message</button></div>`:''}
+ ${o==='Defer'?`<div class="inl"><div><span class="lbl">Defer until</span>${picker(r.id,'')}</div><button class="fill" data-commit="${id}">Defer</button></div>`:''}
+ <div class="inl"><label><span class="lbl">A note, if any</span><input data-note="${id}" placeholder="Saved with your choice" value="${esc(S.keep['n:'+r.id]||'')}"></label><button class="link" data-off="${id}">This one's off</button></div></div>`}
+function doRow(r){const id=esc(r.id),L=levels(),n=rankOf(r),age=daysIn(r),o=S.open[r.id];const i=L.findIndex(x=>x[0]===n);
+ return`<div class="row" data-id="${id}"><div style="display:flex;align-items:center;gap:14px">${L.length?`<button class="rk r${i+1}" data-act="Rank" data-id="${id}" title="${esc(r.rankWhy||'Not ranked yet')}" aria-label="Rank ${esc(n||'not set')}. Change it">${esc(n||'?')}</button>`:''}
+ <div class="grow"><div class="t">${title(r)}</div>${age>=2?`<div class="cap">on your list ${age} days</div>`:''}${r.note?`<div class="sub">${esc(r.note)}</div>`:''}</div><button data-act="Done" data-id="${id}">Done</button></div>
+ ${o==='Rank'?`<div class="rkp">${L.map(([k,l])=>`<button data-setrk="${id}" data-n="${esc(k)}"${k===n?' class="fill"':''}><b>${esc(k)}</b> ${esc(l)}</button>`).join('')}</div>`:''}
+ ${age>=7&&o!=='Defer'?`<div class="ask">On your list ${age} days. Defer it to a day when it matters more?</div><div class="btns"><button data-act="Defer" data-id="${id}">Defer</button><button data-act="keep" data-id="${id}">Keep it here</button><button data-act="Delete" data-id="${id}">Drop it</button></div>`:''}
+ ${o==='Defer'?`<div class="inl"><div><span class="lbl">Defer until</span>${picker(r.id,'')}</div><button class="fill" data-commit="${id}">Defer</button></div>`:''}</div>`}
+
+// Live updates wait while you type, so a field never loses what you wrote.
+let pending=false;
+const typing=()=>{const a=document.activeElement;return a&&a.matches&&a.matches('input,textarea')&&a.id!=='fbtext'};
+function softRender(){if(typing()||S.dragging){pending=true;return}render()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.moving){S.moving=null;render()}});
+document.addEventListener('dragstart',e=>{const it=e.target.closest&&e.target.closest('[data-drag]');if(!it)return;S.dragging=it.dataset.drag;e.dataTransfer.setData('text/plain',it.dataset.drag);e.dataTransfer.effectAllowed='move'});
+document.addEventListener('dragend',()=>{S.dragging=null;document.querySelectorAll('.dc.over').forEach(x=>x.classList.remove('over'));if(pending){pending=false;render()}});
+document.addEventListener('dragover',e=>{const dc=e.target.closest&&e.target.closest('.dc[data-day]');if(!dc||!S.dragging||dc.dataset.day<TODAY)return;e.preventDefault();e.dataTransfer.dropEffect='move';document.querySelectorAll('.dc.over').forEach(x=>x!==dc&&x.classList.remove('over'));dc.classList.add('over')});
+document.addEventListener('drop',e=>{const dc=e.target.closest&&e.target.closest('.dc[data-day]');if(!dc||!S.dragging)return;e.preventDefault();const id=S.dragging;S.dragging=null;dc.classList.remove('over');moveTo(id,dc.dataset.day)});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!typing()){pending=false;render()}},0));
+// ---------- clicks ----------
+function showTab(t){S.tab=t;for(const v of['review','today','defer','jira']){$('v-'+v).hidden=v!==t;$('tab-'+v).setAttribute('aria-selected',String(v===t))}}
+document.addEventListener('click',async e=>{const dc=e.target.closest('.dc[data-day]');if(dc&&S.moving&&!e.target.closest('button')){moveTo(S.moving,dc.dataset.day);return}
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.tab){showTab(d.tab);window.scrollTo(0,0);return}
+ if(d.start){store.set('reviewed-'+TODAY,'1');showTab('today');window.scrollTo(0,0);return}
+ if(d.calm){S.calM=d.calm;render();return}
+ if(d.cancelmv){S.moving=null;render();return}
+ if(d.pickmv){S.moving=S.moving===d.pickmv?null:d.pickmv;render();return}
+ if(d.pk){const st=S.pick[d.pk];if(st){st.sel=d.d;st.m=d.d.slice(0,7)}render();return}
+ if(d.pkm){const st=S.pick[d.pkm];if(st)st.m=d.to;render();return}
+ if(d.copy!==undefined||d.copymsg){const txt=d.copymsg?((document.querySelector(`[data-msg="${CSS.escape(d.copymsg)}"]`)||{}).value||''):d.copy;try{await navigator.clipboard.writeText(txt);toast('Copied',false)}catch(err){toast('Copy was blocked. Select the text and copy it.',false)}return}
+ if(!db)return;
+ if(d.act){const r=card(d.id);if(r&&ACT[d.act])ACT[d.act](r);return}
+ if(d.commit){commit(d.commit);return}
+ if(d.setrk){const r=card(d.setrk);if(!r)return;delete S.open[d.setrk];upd(r.id,{rank:/^\d+$/.test(d.n)?+d.n:d.n,rankWhy:`You set ${d.n} on ${fmtDay(TODAY)}`,rankBy:'you'},was(r,['rank','rankWhy','rankBy']),`Rank ${d.n}. List re-sorted.`);return}
+ if(d.rsvp!==undefined){setIn('invites',d.vid,{answer:d.rsvp||null,answeredAt:d.rsvp?TODAY:null},d.rsvp?'Saved. Your next run sends it.':'Choose again');return}
+ if(d.rule){setIn('rules',d.rid,{status:d.rule,decidedAt:TODAY},d.rule==='Active'?'Rule on. Your afternoon run archives matching mail.':'Set aside');return}
+ if(d.off){const r=card(d.off);const n=((document.querySelector(`[data-note="${CSS.escape(d.off)}"]`)||{}).value||'').trim();try{await feedback(r?r.task:'Inbox card',`This card was off. Suggested ${r&&r.suggested||'none'}. ${n}`.trim(),'Off',d.off);toast('Noted. Your next run reads it.',false)}catch(err){toast(`Didn't save (${err&&err.code||'error'}).`,false)}return}
+ if(d.idea){const x=(S.ideaList||[])[+d.i];if(!x)return;try{await feedback(`Idea: ${x}`,`Daybook idea, answered ${d.idea}`,d.idea==='Yes'?'Good':'Off',null);(S.answered=S.answered||new Set()).add(x);render();toast(d.idea==='Yes'?'Noted. Your next run acts on it.':'Set aside.',false)}catch(err){toast(`Didn't save (${err&&err.code||'error'}).`,false)}return}
+ if(d.wq){const v=d.multi?[...document.querySelectorAll('[data-wm]')].filter(x=>x.checked).map(x=>x.dataset.wm):d.v!==undefined?d.v:(($('wqa')||{}).value||'').trim();if(!v||(Array.isArray(v)&&!v.length)){toast('Pick or write an answer, or skip it',false);return}S.answers[d.wq]=v;render();
+  try{const ref=db.doc('setup/answers');const s=await ref.get();const cur=s.exists?s.data():{};await ref.set(Object.assign({},cur,{answers:Object.assign({},cur.answers||{},{[d.wq]:v}),updated:new Date().toISOString()}));toast(v==='skip'?'Skipped':'Saved. Your next run fits the Daybook to it.',false)}catch(err){toast(`Didn't save (${err&&err.code||'error'}).`,false)}return}});
+$('fb').addEventListener('submit',async e=>{e.preventDefault();const v=$('fbtext').value.trim();if(!v||!db)return;$('fbmsg').textContent='Sending...';try{await feedback(v.split('\n')[0],v,null,null);$('fbtext').value='';$('fbmsg').textContent='Noted. Your next run reads it.'}catch(err){$('fbmsg').textContent=`Didn't send (${err&&err.code||'error'}).`}});
+
+// ---------- start ----------
+const LISTS=['cards','invites','rules','meetings','runs'];
+function listen(){
+ db.doc('config/profile').get().then(s=>{S.cfg=s.exists?s.data():{};applyLook();render()}).catch(()=>{});
+ db.doc('setup/answers').get().then(s=>{S.answers=(s.exists&&s.data().answers)||{};render()}).catch(()=>{});
+ const timer=setTimeout(()=>{if(!S.loaded.cards)$('banner').innerHTML='<div class="note">Your Daybook hasn\'t answered yet. It may be out of date.</div>'},10000);
+ for(const c of LISTS)db.collection(c).onSnapshot(s=>{S[c]=s.docs.map(x=>Object.assign({id:x.id},x.data()));if(!s.metadata.fromCache){S.loaded[c]=true;if(c==='cards'){clearTimeout(timer);$('banner').innerHTML=''}}S.last=new Date().toISOString();softRender()},err=>{S.loaded[c]=true;$('banner').innerHTML=`<div class="note">Couldn't read your ${esc(c)} (${esc(err&&err.code||'error')}).</div>`;render()})}
+async function boot(){applyLook();showTab(store.get('reviewed-'+TODAY)?'today':'review');render();
+ fetch('questions.json').then(r=>r.ok?r.json():null).then(j=>{Q=j;render()}).catch(()=>{});
+ const real=await (window.claude&&window.claude.use?window.claude.use('db').catch(()=>null):Promise.resolve(null));
+ if(real){db=real}else{db=memoryDb(sampleSeed());preview=true;$('banner').innerHTML='<div class="note">Preview with sample data. Open this page in claude.ai, signed in, to see your own Daybook.</div>'}
+ listen()}
+setInterval(()=>{const t=iso(new Date());if(t!==TODAY){TODAY=t;showTab('review')}applyLook();softRender()},60000);
+boot();
+}
+</script>
+</body>
+</html>
